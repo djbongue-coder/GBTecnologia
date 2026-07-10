@@ -15,14 +15,17 @@
     "push": "prisma db push",
     "studio": "prisma studio",
     "seed": "ts-node prisma/seed.ts",
+    "test:connection": "ts-node src/test-connection.ts",
     "lint": "eslint . --ext ts,prisma --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint . --ext ts,prisma --fix",
     "format": "prettier --write \"prisma/**/*.prisma\" \"src/**/*.ts\""
   },
   "dependencies": {
-    "@prisma/client": "^5.8.0"
+    "@prisma/client": "^5.8.0",
+    "bcrypt": "^5.1.1"
   },
   "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
     "@types/node": "^20.10.6",
     "@typescript-eslint/eslint-plugin": "^6.18.0",
     "@typescript-eslint/parser": "^6.18.0",
