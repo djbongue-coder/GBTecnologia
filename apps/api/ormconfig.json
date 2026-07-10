@@ -1,0 +1,16 @@
+{
+  "type": "postgres",
+  "host": "${DB_HOST:localhost}",
+  "port": ${DB_PORT:5432},
+  "username": "${DB_USERNAME:postgres}",
+  "password": "${DB_PASSWORD:postgres}",
+  "database": "${DB_NAME:gbtecnologia}",
+  "entities": ["dist/modules/**/*.entity{.ts,.js}"],
+  "migrations": ["dist/migrations/*{.ts,.js}"],
+  "synchronize": false,
+  "logging": true,
+  "ssl": ${DB_SSL:false},
+  "cli": {
+    "migrationsDir": "src/migrations"
+  }
+}

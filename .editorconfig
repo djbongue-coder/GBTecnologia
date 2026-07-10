@@ -1,0 +1,42 @@
+# EditorConfig helps maintain consistent coding styles
+# https://editorconfig.org
+
+root = true
+
+# Padronização para todos os arquivos
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Arquivos Markdown
+[*.md]
+trim_trailing_whitespace = false
+
+# Arquivos YAML
+[*.{yml,yaml}]
+indent_size = 2
+
+# Arquivos JSON
+[*.json]
+indent_size = 2
+
+# Arquivos TypeScript
+[*.{ts,tsx}]
+indent_size = 2
+max_line_length = 100
+
+# Arquivos CSS/SCSS
+[*.{css,scss}]
+indent_size = 2
+
+# Arquivos HTML
+[*.html]
+indent_size = 2
+
+# Makefile
+[Makefile]
+indent_style = tab

@@ -1,0 +1,56 @@
+name: CD - Entrega Contínua
+
+on:
+  push:
+    tags:
+      - 'v*' # Ex: v1.0.0
+
+jobs:
+  deploy:
+    name: Deploy para Produção
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18.x
+          cache: 'pnpm'
+
+      - name: Instalar pnpm
+        run: npm install -g pnpm
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Build das imagens Docker
+        run: pnpm docker:build
+
+      - name: Login no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_TOKEN }}
+
+      - name: Push das imagens para o Docker Hub
+        run: |
+          docker tag gbtecnologia-api:latest ${{ secrets.DOCKER_HUB_USERNAME }}/gbtecnologia-api:${{ github.ref_name }}
+          docker tag gbtecnologia-web:latest ${{ secrets.DOCKER_HUB_USERNAME }}/gbtecnologia-web:${{ github.ref_name }}
+          docker push ${{ secrets.DOCKER_HUB_USERNAME }}/gbtecnologia-api:${{ github.ref_name }}
+          docker push ${{ secrets.DOCKER_HUB_USERNAME }}/gbtecnologia-web:${{ github.ref_name }}
+
+      - name: Deploy no servidor (via SSH)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /opt/gbtecnologia
+            docker-compose -f docker-compose.prod.yml pull
+            docker-compose -f docker-compose.prod.yml up -d --build
+            docker system prune -f

@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  # PostgreSQL - Banco de dados principal
+  postgres:
+    image: postgres:16-alpine
+    container_name: gbtecnologia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gbtecnologia
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gbtecnologia-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis - Cache e sessões
+  redis:
+    image: redis:7-alpine
+    container_name: gbtecnologia-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - gbtecnologia-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # pgAdmin - Interface gráfica para PostgreSQL
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: gbtecnologia-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - gbtecnologia-network
+    depends_on:
+      - postgres
+
+  # API - Backend (NestJS)
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: gbtecnologia-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/gbtecnologia?schema=public"
+      REDIS_URL: "redis://redis:6379"
+      JWT_SECRET: "dev_secret_key_12345"
+      JWT_EXPIRES_IN: "15m"
+      JWT_REFRESH_EXPIRES_IN: "7d"
+      LICENSE_SECRET: "dev_license_secret_12345"
+      API_PORT: 3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/api:/app/apps/api
+      - ./packages:/app/packages
+      - /app/node_modules
+    networks:
+      - gbtecnologia-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Web - Frontend (React + Vite)
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    container_name: gbtecnologia-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      VITE_API_URL: "http://localhost:3000"
+      WEB_PORT: 5173
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./apps/web:/app/apps/web
+      - ./packages:/app/packages
+      - /app/node_modules
+    networks:
+      - gbtecnologia-network
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  redis_data:
+  pgadmin_data:
+
+networks:
+  gbtecnologia-network:
+    driver: bridge

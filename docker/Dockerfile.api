@@ -1,0 +1,56 @@
+# Dockerfile para a API (NestJS)
+# Usa multi-stage build para otimizar o tamanho da imagem
+
+# Stage 1: Build
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# Copiar arquivos de dependências
+COPY package.json pnpm-workspace.yaml ./
+COPY apps/api/package.json ./apps/api/
+COPY packages/*/package.json ./packages/*/
+
+# Instalar dependências (usando pnpm)
+RUN npm install -g pnpm && \
+    pnpm install --frozen-lockfile
+
+# Copiar código fonte
+COPY apps/api ./apps/api
+COPY packages ./packages
+COPY turbo.json ./
+COPY tsconfig.json ./
+
+# Build do projeto
+RUN cd apps/api && \
+    pnpm build
+
+# Stage 2: Production
+FROM node:18-alpine AS production
+
+WORKDIR /app
+
+# Copiar dependências de produção
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/packages ./packages
+
+# Instalar apenas dependências de produção
+RUN npm install -g pnpm && \
+    pnpm install --prod --frozen-lockfile
+
+# Copiar arquivos de configuração
+COPY apps/api/package.json ./apps/api/
+COPY packages/*/package.json ./packages/*/
+
+# Criar usuário não-root para segurança
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
+USER nodejs
+
+# Expor porta
+EXPOSE 3000
+
+# Comando de inicialização
+CMD ["pnpm", "--dir", "apps/api", "start:prod"]
