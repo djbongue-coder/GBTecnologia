@@ -1,0 +1,32 @@
+{
+  "name": "@gb/db",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "generate": "supabase gen types typescript --project-id $SUPABASE_PROJECT_ID > src/types/database.ts",
+    "push": "supabase db push",
+    "studio": "supabase studio",
+    "migrate": "supabase db push && supabase migration new && supabase migration up",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@gb/core": "workspace:*",
+    "@supabase/supabase-js": "^2.39.0",
+    "drizzle-orm": "^0.29.0",
+    "postgres": "^3.4.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "supabase": "^1.108.0",
+    "dotenv": "^16.3.1"
+  }
+}
