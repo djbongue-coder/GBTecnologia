@@ -1,0 +1,530 @@
+// Schema do banco de dados - GB Tecnologia
+// Usa PostgreSQL como banco principal
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// MODELOS PRINCIPAIS
+// ============================================
+
+// Usuário
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  name      String
+  phone     String?
+  avatar    String?
+  roles     String[]  @default([])
+  schoolId  String?
+  school    School?   @relation(fields: [schoolId], references: [id])
+  isActive  Boolean   @default(true)
+  lastLogin DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([email])
+  @@index([schoolId])
+}
+
+// Escola
+model School {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  licenseKey  String?   @unique
+  licenseType String    @default("Free")
+  maxUsers    Int?
+  maxSchools  Int?
+  expiresAt   DateTime?
+  address     String?
+  city        String?
+  state       String?
+  zipCode     String?
+  phone       String?
+  logo        String?
+  isActive    Boolean   @default(true)
+  users       User[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([name])
+  @@index([licenseKey])
+}
+
+// ============================================
+// MÓDULO DE LICENCIAMENTO
+// ============================================
+
+// Registro de Licença (para auditoria)
+model LicenseAuditLog {
+  id          String    @id @default(cuid())
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id])
+  licenseKey  String
+  licenseType String
+  action      String    // 'generate', 'validate', 'revoke', 'expire'
+  metadata    Json?     // Dados adicionais
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime  @default(now())
+
+  @@index([schoolId])
+  @@index([licenseKey])
+  @@index([createdAt])
+}
+
+// ============================================
+// MÓDULO DE AUTENTICAÇÃO
+// ============================================
+
+// Sessão
+model Session {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken  String
+  refreshToken String
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([accessToken])
+  @@index([refreshToken])
+  @@index([expiresAt])
+}
+
+// Token de Recuperação de Senha
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String    @unique
+  expiresAt DateTime
+  used      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+// ============================================
+// MÓDULO ACADÊMICO
+// ============================================
+
+// Turma
+model Class {
+  id          String    @id @default(cuid())
+  name        String
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id])
+  grade       String    // Ex: "1º Ano", "2º Ano"
+  section     String?   // Ex: "A", "B"
+  teacherId   String?
+  teacher     User?     @relation(fields: [teacherId], references: [id])
+  capacity    Int?
+  startTime   String?   // Ex: "07:30"
+  endTime     String?   // Ex: "12:00"
+  daysOfWeek  String[]  @default([]) // Ex: ["Segunda", "Terça"]
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relações
+  students    ClassStudent[]
+  subjects     ClassSubject[]
+  schedules    ClassSchedule[]
+  grades       Grade[]
+  attendances  Attendance[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+  @@index([teacherId])
+}
+
+// Aluno em Turma
+model ClassStudent {
+  id        String    @id @default(cuid())
+  classId    String
+  class      Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  studentId  String
+  student    User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  enrolledAt DateTime  @default(now())
+  status     String    @default("active") // 'active', 'inactive', 'transferred'
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([classId, studentId])
+  @@index([classId])
+  @@index([studentId])
+}
+
+// Disciplina
+model Subject {
+  id        String    @id @default(cuid())
+  name      String
+  code      String?   @unique
+  schoolId  String
+  school    School    @relation(fields: [schoolId], references: [id])
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relações
+  classes    ClassSubject[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+}
+
+// Disciplina em Turma
+model ClassSubject {
+  id        String    @id @default(cuid())
+  classId    String
+  class      Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId  String
+  subject    Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacherId  String?
+  teacher    User?     @relation(fields: [teacherId], references: [id])
+  createdAt  DateTime  @default(now())
+
+  @@unique([classId, subjectId])
+  @@index([classId])
+  @@index([subjectId])
+}
+
+// Horário da Turma
+model ClassSchedule {
+  id        String    @id @default(cuid())
+  classId    String
+  class      Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  dayOfWeek  String    // Ex: "Segunda", "Terça"
+  startTime  String    // Ex: "07:30"
+  endTime    String    // Ex: "08:20"
+  room      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([classId, dayOfWeek, startTime])
+  @@index([classId])
+}
+
+// Nota
+model Grade {
+  id        String    @id @default(cuid())
+  classId    String
+  class      Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  studentId  String
+  student    User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subjectId  String
+  subject    Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  value      Float
+  maxValue   Float     @default(10)
+  weight     Float     @default(1)
+  type       String    // 'exam', 'test', 'homework', 'participation'
+  date       DateTime
+  comments   String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([classId, studentId, subjectId, type, date])
+  @@index([classId])
+  @@index([studentId])
+  @@index([subjectId])
+  @@index([date])
+}
+
+// Frequência
+model Attendance {
+  id        String    @id @default(cuid())
+  classId    String
+  class      Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  studentId  String
+  student    User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date       DateTime
+  status     String    // 'present', 'absent', 'late', 'excused'
+  notes      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([classId, studentId, date])
+  @@index([classId])
+  @@index([studentId])
+  @@index([date])
+}
+
+// ============================================
+// MÓDULO FINANCEIRO
+// ============================================
+
+// Conta (a pagar/receber)
+model Account {
+  id          String    @id @default(cuid())
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id])
+  type        String    // 'revenue', 'expense'
+  categoryId  String?
+  category    Category?  @relation(fields: [categoryId], references: [id])
+  description String
+  value       Float
+  dueDate     DateTime
+  paidAt      DateTime?
+  status      String    @default("pending") // 'pending', 'paid', 'cancelled', 'overdue'
+  paymentMethod String? // 'cash', 'bank_transfer', 'credit_card', 'debit_card', 'pix'
+  reference   String?   // Número do documento, boleto, etc.
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([schoolId])
+  @@index([type])
+  @@index([categoryId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+// Categoria Financeira
+model Category {
+  id          String    @id @default(cuid())
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id])
+  name        String
+  type        String    // 'revenue', 'expense'
+  color       String?   // Cor para exibiçãon
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relações
+  accounts    Account[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+  @@index([type])
+}
+
+// Boleto (para cobrança)
+model Boleto {
+  id          String    @id @default(cuid())
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id])
+  studentId   String?
+  student     User?     @relation(fields: [studentId], references: [id])
+  accountId   String?
+  account     Account?  @relation(fields: [accountId], references: [id])
+  ourNumber   String    @unique
+  barcode     String?
+  value       Float
+  dueDate     DateTime
+  paidAt      DateTime?
+  status      String    @default("pending") // 'pending', 'paid', 'cancelled', 'overdue'
+  url         String?   // URL do boleto
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([schoolId])
+  @@index([studentId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+// ============================================
+// MÓDULO DE RH
+// ============================================
+
+// Funcionário (extensão do User)
+model Employee {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id])
+  cpf         String?   @unique
+  rg          String?
+  birthDate   DateTime?
+  gender      String?   // 'male', 'female', 'other'
+  maritalStatus String? // 'single', 'married', 'divorced', 'widowed'
+  address     String?
+  city        String?
+  state       String?
+  zipCode     String?
+  phone       String?
+  emergencyContact String?
+  emergencyPhone String?
+  hireDate    DateTime
+  terminationDate DateTime?
+  position    String?   // Cargo
+  department  String?   // Setor
+  salary      Float?
+  bankName    String?
+  bankBranch  String?
+  bankAccount String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relações
+  payrolls    Payroll[]
+  benefits    EmployeeBenefit[]
+  documents   EmployeeDocument[]
+
+  @@index([userId])
+  @@index([schoolId])
+  @@index([cpf])
+}
+
+// Folha de Pagamento
+model Payroll {
+  id          String    @id @default(cuid())
+  employeeId  String
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id])
+  month       Int
+  year        Int
+  baseSalary  Float
+  bonuses     Float     @default(0)
+  discounts    Float     @default(0)
+  netSalary   Float
+  paymentDate DateTime?
+  status      String    @default("pending") // 'pending', 'paid', 'cancelled'
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relações
+  items       PayrollItem[]
+
+  @@unique([employeeId, month, year])
+  @@index([employeeId])
+  @@index([schoolId])
+  @@index([month, year])
+}
+
+// Item da Folha de Pagamento
+model PayrollItem {
+  id          String    @id @default(cuid())
+  payrollId   String
+  payroll     Payroll   @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+  type        String    // 'base', 'bonus', 'discount', 'overtime', 'tax'
+  description String
+  value       Float
+  createdAt   DateTime  @default(now())
+
+  @@index([payrollId])
+}
+
+// Benefício do Funcionário
+model Benefit {
+  id          String    @id @default(cuid())
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id])
+  name        String
+  description String?
+  type        String    // 'health_insurance', 'meal_voucher', 'transport_voucher', 'other'
+  value       Float?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relações
+  employeeBenefits EmployeeBenefit[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+}
+
+// Benefício do Funcionário
+model EmployeeBenefit {
+  id          String    @id @default(cuid())
+  employeeId  String
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  benefitId   String
+  benefit     Benefit   @relation(fields: [benefitId], references: [id], onDelete: Cascade)
+  value       Float?
+  startDate   DateTime
+  endDate     DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([employeeId, benefitId])
+  @@index([employeeId])
+  @@index([benefitId])
+}
+
+// Documento do Funcionário
+model EmployeeDocument {
+  id          String    @id @default(cuid())
+  employeeId  String
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type        String    // 'rg', 'cpf', 'ctps', 'reservation', 'other'
+  number      String
+  issueDate   DateTime?
+  expiryDate  DateTime?
+  issuingBody String?
+  filePath    String?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([type])
+}
+
+// ============================================
+// MÓDULO DE SINCRONIZAÇÃO (OFFLINE)
+// ============================================
+
+// Log de Sincronização
+model SyncLog {
+  id          String    @id @default(cuid())
+  schoolId    String?
+  deviceId    String?   // ID do dispositivo (para mobile/desktop)
+  action      String    // 'sync_start', 'sync_complete', 'sync_error', 'online', 'offline'
+  entityType  String?   // 'User', 'School', 'Class', etc.
+  entityId    String?
+  status      String    // 'pending', 'synced', 'error'
+  errorMessage String?
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+
+  @@index([schoolId])
+  @@index([deviceId])
+  @@index([entityType])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Fila de Sincronização (para dados pendentes)
+model SyncQueue {
+  id          String    @id @default(cuid())
+  schoolId    String
+  deviceId    String?
+  entityType  String    // 'User', 'School', 'Class', etc.
+  entityId    String?
+  action      String    // 'create', 'update', 'delete'
+  data        Json      // Dados a serem sincronizados
+  attempts    Int       @default(0)
+  lastAttempt DateTime?
+  status      String    @default("pending") // 'pending', 'processing', 'completed', 'failed'
+  errorMessage String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([schoolId])
+  @@index([deviceId])
+  @@index([entityType])
+  @@index([status])
+  @@index([createdAt])
+}
