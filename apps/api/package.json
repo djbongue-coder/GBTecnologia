@@ -1,0 +1,31 @@
+{
+  "name": "@gb/api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "tsc",
+    "start": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts"
+  },
+  "dependencies": {
+    "@gb/core": "workspace:*",
+    "@gb/db": "workspace:*",
+    "@gb/auth": "workspace:*",
+    "@gb/licensing": "workspace:*",
+    "@gb/shared": "workspace:*",
+    "@cloudflare/workers-types": "^4.20240117.0",
+    "hono": "^4.4.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "wrangler": "^3.24.0"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "gb-gestao-escolar",
+  "version": "1.0.0",
+  "description": "GB-Gestão Escolar S.A. Enterprise - Sistema de Gestão Escolar Completo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "format": "prettier --write \"**/*.{ts,tsx,json,css,md}\"",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "cd packages/db && pnpm generate",
+    "db:push": "cd packages/db && pnpm push",
+    "db:studio": "cd packages/db && pnpm studio"
+  },
+  "devDependencies": {
+    "prettier": "^3.2.5",
+    "turbo": "^2.0.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.0",
+  "keywords": [
+    "gestao-escolar",
+    "sistema-escolar",
+    "saas",
+    "multi-escola",
+    "multi-empresa"
+  ],
+  "author": "GB Tecnologia",
+  "license": "MIT"
+}
