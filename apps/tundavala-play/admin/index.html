@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b45">
+  <title>TUNDAVALA PLAY · Administração</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#15233d;background:#f3f6fb;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+    aside{background:#071b45;color:#dbe7ff;padding:26px 18px;display:flex;flex-direction:column;gap:26px}
+    .brand{display:flex;align-items:center;gap:11px;padding:4px 8px}.mark{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#3e7bff,#1741a0);font-weight:900;color:white}.brand strong{display:block;color:white;letter-spacing:.04em}.brand small{color:#9bb2dd}
+    nav{display:grid;gap:7px}nav a{color:#bdcceb;text-decoration:none;padding:12px 13px;border-radius:10px;font-size:14px}nav a.active,nav a:hover{background:#17366d;color:#fff}nav a span{display:inline-block;width:25px;color:#8fb3ff}
+    .side-note{margin-top:auto;border:1px solid #274477;border-radius:12px;padding:13px;font-size:12px;color:#a9bee2;line-height:1.5}
+    main{padding:30px clamp(18px,4vw,48px);max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.eyebrow{color:#52709f;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{margin:5px 0 0;font-size:clamp(25px,3vw,34px);color:#10264d}.user{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e1e8f2;border-radius:13px;padding:9px 13px;font-size:13px}.avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e5edff;color:#1746a4;font-weight:800}
+    .notice{background:#eaf1ff;border:1px solid #cbdcff;color:#24477f;border-radius:12px;padding:13px 16px;font-size:13px;margin-bottom:22px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{background:white;border:1px solid #e2e9f3;border-radius:15px;padding:18px;box-shadow:0 5px 18px #193b6b08}.stat-head{display:flex;justify-content:space-between;align-items:center;color:#63748f;font-size:13px}.ico{width:34px;height:34px;border-radius:10px;background:#edf3ff;color:#2356b4;display:grid;place-items:center;font-weight:800}.metric{font-size:26px;font-weight:750;color:#142c55;margin:13px 0 4px}.muted{font-size:12px;color:#8a98ad}.section-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:18px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px;color:#17325d;font-size:16px}.section-title small{font-weight:500;color:#8795aa;font-size:12px}.empty{border:1px dashed #cbd6e5;border-radius:12px;padding:26px;text-align:center;color:#8391a6;font-size:13px;line-height:1.6}.actions{display:flex;flex-wrap:wrap;gap:9px}.action{border:1px solid #d8e2f0;background:#fff;color:#1c407c;padding:10px 13px;border-radius:9px;font-size:13px;font-weight:650;cursor:pointer}.action.primary{background:#1749a5;color:#fff;border-color:#1749a5}.action:focus-visible,a:focus-visible{outline:3px solid #8db4ff;outline-offset:2px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf1f6}th{color:#7d8ba0;font-size:11px;text-transform:uppercase;letter-spacing:.06em}td{color:#50617b}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#eef2f7;color:#61718a}.footer{margin-top:22px;color:#8b98aa;font-size:11px;text-align:center}
+    @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid{grid-template-columns:1fr}}
+    @media(max-width:680px){.shell{grid-template-columns:1fr}aside{padding:14px;gap:12px}.brand{padding:0 5px}nav{display:flex;overflow:auto}nav a{white-space:nowrap;padding:10px}.side-note{display:none}main{padding:22px 15px}.top{align-items:flex-start;flex-direction:column}.stats{gap:10px}.card{padding:14px}.metric{font-size:22px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="mark">TP</div><div><strong>TUNDAVALA PLAY</strong><small>Centro de administração</small></div></div>
+    <nav aria-label="Navegação principal">
+      <a class="active" href="#visao-geral"><span>▦</span>Visão geral</a>
+      <a href="#clientes"><span>♙</span>Clientes</a>
+      <a href="#revendedores"><span>♧</span>Revendedores</a>
+      <a href="#assinaturas"><span>◷</span>Assinaturas</a>
+      <a href="#pagamentos"><span>◇</span>Pagamentos</a>
+      <a href="#dispositivos"><span>▣</span>Dispositivos</a>
+      <a href="#relatorios"><span>▤</span>Relatórios</a>
+      <a href="#definicoes"><span>⚙</span>Definições</a>
+    </nav>
+    <div class="side-note">Acesso reservado ao administrador principal. Os dados serão apresentados após a ligação segura ao Supabase.</div>
+  </aside>
+  <main id="visao-geral">
+    <header class="top"><div><div class="eyebrow">Painel de controlo · Administração</div><h1>Visão geral</h1></div><div class="user"><div class="avatar">GB</div><div><strong>Administrador principal</strong><br><span class="muted">djbongue@gmail.com</span></div></div></header>
+    <div class="notice"><strong>Ambiente de preparação:</strong> esta interface é uma primeira estrutura visual. Ainda não está ligada aos dados reais nem deve ser usada para gerir contas ou pagamentos.</div>
+    <section class="stats" aria-label="Indicadores">
+      <article class="card"><div class="stat-head">Clientes registados <span class="ico">♙</span></div><div class="metric">—</div><div class="muted">Aguardando ligação à base de dados</div></article>
+      <article class="card"><div class="stat-head">Assinaturas activas <span class="ico">✓</span></div><div class="metric">—</div><div class="muted">Aguardando ligação à base de dados</div></article>
+      <article class="card"><div class="stat-head">Receita confirmada <span class="ico">Kz</span></div><div class="metric">—</div><div class="muted">Aguardando pagamentos verificados</div></article>
+      <article class="card"><div class="stat-head">Comissões pendentes <span class="ico">％</span></div><div class="metric">—</div><div class="muted">Comissão definida: 25%</div></article>
+    </section>
+    <section class="section-grid">
+      <article class="card"><h2 class="section-title">Actividade recente <small>Transacções e eventos</small></h2><div class="empty">Ainda não existem eventos ligados a este painel.<br>Quando a integração estiver concluída, aparecerão aqui novos clientes, pagamentos e renovações.</div></article>
+      <article class="card"><h2 class="section-title">Configuração comercial</h2><div class="table-wrap"><table><tbody><tr><td>Plano mensal</td><td><strong>3.500 Kz</strong></td></tr><tr><td>Comissão de revendedor</td><td><strong>25%</strong></td></tr><tr><td>Comissão por renovação paga</td><td><strong>875 Kz</strong></td></tr><tr><td>Dispositivos por cliente</td><td><strong>2</strong></td></tr></tbody></table></div></article>
+    </section>
+    <section class="section-grid">
+      <article class="card" id="clientes"><h2 class="section-title">Gestão de clientes</h2><div class="actions"><button class="action primary" type="button" data-info="A criação de clientes será activada depois de implementar autenticação e API seguras.">Adicionar cliente</button><button class="action" type="button" data-info="A lista de clientes será carregada a partir do Supabase após a integração.">Ver clientes</button></div></article>
+      <article class="card" id="revendedores"><h2 class="section-title">Gestão de revendedores</h2><div class="actions"><button class="action primary" type="button" data-info="O registo de revendedores será disponibilizado após implementar o fluxo seguro de convites e permissões.">Adicionar revendedor</button><button class="action" type="button" data-info="O painel de revendedores terá acesso apenas aos seus clientes e comissões.">Ver revendedores</button></div></article>
+    </section>
+    <div class="footer">TUNDAVALA PLAY · GB Tecnologia · Painel administrativo — protótipo inicial</div>
+  </main>
+</div>
+<script>
+  document.querySelectorAll("[data-info]").forEach(button => button.addEventListener("click", () => window.alert(button.dataset.info)));
+</script>
+</body>
+</html>
